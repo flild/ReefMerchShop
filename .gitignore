@@ -9,6 +9,8 @@ tarballs/
 packages/**/*.tgz
 .errors/
 public/
+!public/logo.png
+!public/og-image.jpg
 # rust compiler crashes
 rustc-ice-*.txt
 
