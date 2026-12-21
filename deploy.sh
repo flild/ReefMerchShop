@@ -241,6 +241,33 @@ if [[ $healthy != true ]]; then
 fi
 systemctl reload-or-restart nginx.service
 
+if [[ -x /opt/reef-certbot/bin/certbot ]]; then
+    cat > /etc/systemd/system/reef-certbot-renew.service <<'CERT_SERVICE'
+[Unit]
+Description=Renew the Reef IP TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/opt/reef-certbot/bin/certbot renew --cert-name 85.198.65.126 --no-random-sleep-on-renew --quiet
+CERT_SERVICE
+
+    cat > /etc/systemd/system/reef-certbot-renew.timer <<'CERT_TIMER'
+[Unit]
+Description=Check for Reef IP TLS certificate renewal twice daily
+
+[Timer]
+OnCalendar=*-*-* 03,15:00:00
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+CERT_TIMER
+
+    systemctl daemon-reload
+    systemctl enable --now reef-certbot-renew.timer
+fi
+
 # Keep the previous release while bounding disk usage on the VPS.
 for old_release in /opt/reef-releases/release.*; do
     if [[ -d "$old_release" && "$old_release" != "$release" && "$old_release" != "$previous" ]]; then
