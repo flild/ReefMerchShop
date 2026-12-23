@@ -6,7 +6,7 @@ import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { CheckSquare, MonitorPlay, FileSearch, ArrowRight, Sparkles, ChevronRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Инструменты для подготовки макетов к печати | РИФ',
+  title: 'Инструменты для подготовки макетов к печати',
   description: 'Бесплатные утилиты для художников: генератор мокапов мерча, чек-листы проверки макетов и инструменты валидации от типографии РИФ.',
   alternates: {
     canonical: '/tools',
@@ -27,7 +27,7 @@ const tools = [
     icon: MonitorPlay,
     colorClasses: 'bg-theme-highlight text-[var(--theme-btn-text)]',
     href: '/tools/mockup',
-    comingSoon: true,
+    comingSoon: false,
   },
   {
     id: 'checklist',

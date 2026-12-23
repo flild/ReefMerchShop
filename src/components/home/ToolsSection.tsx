@@ -15,13 +15,13 @@ const tools = [
     active: true,
   },
   {
-    href: '#',
+    href: '/tools/mockup',
     icon: <BoxSelect size={36} strokeWidth={2.5} />,
     title: '3D Превью',
     desc: 'Примерьте свой арт на прозрачный, жемчужный или цветной акрил онлайн.',
-    bgClass: 'bg-theme-surface opacity-70 grayscale-[30%]',
+    bgClass: 'bg-theme-surface',
     iconBgClass: 'bg-theme-bg',
-    active: false,
+    active: true,
   },
   {
     href: '#',
@@ -77,7 +77,7 @@ export function ToolsSection() {
             return (
               <motion.div key={i} variants={itemVariants}>
                 <Wrapper
-                  href={tool.href as any}
+                  href={tool.href}
                   className={`${tool.bgClass} relative rounded-[40px] p-10 anime-border anime-shadow transition-all group block h-full flex flex-col ${tool.active ? 'hover:anime-shadow-hover hover:-translate-y-2' : 'cursor-not-allowed'}`}
                 >
                   {!tool.active && (
