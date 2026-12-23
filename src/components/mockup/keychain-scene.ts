@@ -29,6 +29,9 @@ import { createAcrylicMaterial } from './acrylic-material';
 import { createIcecreamCut } from './icecream-cut';
 import { createBackdrop } from './preview-backdrop';
 import { addKeychainDrag } from './keychain-drag';
+import { standBaseLabels, standBaseShapePoints, type StandBase } from './stand-base-shapes';
+
+export type { StandBase } from './stand-base-shapes';
 
 const finishes = {
   clear: { tint: 0xf1f8ff, roughness: 0.042, opacity: 0.018 },
@@ -39,7 +42,6 @@ const finishes = {
 
 export type AcrylicFinish = keyof typeof finishes;
 export type ProductType = 'keychain' | 'stand' | 'icecream';
-export type StandBase = 'circle' | 'oval' | 'semicircle' | 'square' | 'triangle' | 'rectangle' | 'pentagon' | 'hexagon' | 'crystal' | 'paw' | 'butterfly' | 'maple' | 'moon' | 'fish' | 'flame' | 'spikes' | 'bat' | 'drop' | 'star1' | 'star2' | 'star3' | 'star4' | 'star5' | 'star6' | 'star7' | 'star8' | 'star9';
 export type HardwareType = 'u' | 'thread' | 'ball-chain' | 'heart' | 'crown' | 'shell' | 'star' | 'moon';
 export type SceneView = 'front' | 'side' | 'back';
 export type SceneBackground = 'reef' | 'light' | 'dark';
@@ -47,11 +49,6 @@ export type SceneBackground = 'reef' | 'light' | 'dark';
 export type SceneOptions = { product: ProductType; base: StandBase; hardware: HardwareType; view: SceneView; background: SceneBackground; size: number };
 export type ProductSceneOptions = Pick<SceneOptions, 'product' | 'base' | 'hardware'>;
 
-const standBaseLabels: Record<StandBase, string> = {
-  circle: 'Круг', oval: 'Овал', semicircle: 'Полукруг', square: 'Квадрат', triangle: 'Треугольник', rectangle: 'Прямоугольник', pentagon: 'Пятиугольник', hexagon: 'Шестиугольник', crystal: 'Кристалл',
-  paw: 'Лапка', butterfly: 'Бабочка', maple: 'Клён', moon: 'Месяц', fish: 'Рыбка', flame: 'Огонь', spikes: 'Шипы', bat: 'Летучая мышь', drop: 'Капля',
-  star1: 'Звезда 1', star2: 'Звезда 2', star3: 'Звезда 3', star4: 'Звезда 4', star5: 'Звезда 5', star6: 'Звезда 6', star7: 'Звезда 7', star8: 'Звезда 8', star9: 'Звезда 9',
-};
 const baseKeys = Object.keys(standBaseLabels) as StandBase[];
 const hardwareLabels: Record<HardwareType, string> = { u: 'U-карабин', thread: 'Ниточка', 'ball-chain': 'Шариковая цепочка', heart: 'Сердце', crown: 'Корона', shell: 'Ракушка', star: 'Звезда', moon: 'Луна' };
 const hardwareKeys = Object.keys(hardwareLabels) as HardwareType[];
@@ -62,45 +59,9 @@ export const sceneOptions = { baseKeys, standBaseLabels, hardwareKeys, hardwareL
 
 function createBaseShape(base: StandBase) {
   const shape = new Shape();
-  if (base === 'circle') shape.absellipse(0, 0, 0.72, 0.72, 0, Math.PI * 2, false, 0);
-  else if (base === 'oval') shape.absellipse(0, 0, 0.9, 0.52, 0, Math.PI * 2, false, 0);
-  else if (base === 'semicircle') { shape.moveTo(-0.78, -0.48); shape.lineTo(0.78, -0.48); shape.absarc(0, -0.48, 0.78, 0, Math.PI, false); }
-  else if (base.startsWith('star')) {
-    const variant = Number(base.slice(4));
-    const points = 5 + (variant % 3);
-    for (let index = 0; index < points * 2; index += 1) {
-      const angle = Math.PI / 2 + (index * Math.PI) / points;
-      const radius = index % 2 === 0 ? 0.78 : (variant % 2 ? 0.42 : 0.51);
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      if (index === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-    }
-    shape.closePath();
-  } else if (base === 'paw' || base === 'butterfly' || base === 'maple' || base === 'moon' || base === 'fish' || base === 'flame' || base === 'spikes' || base === 'bat' || base === 'drop') {
-    const pointsByBase: Record<Exclude<StandBase, 'circle' | 'oval' | 'semicircle' | 'square' | 'triangle' | 'rectangle' | 'pentagon' | 'hexagon' | 'crystal' | 'star1' | 'star2' | 'star3' | 'star4' | 'star5' | 'star6' | 'star7' | 'star8' | 'star9'>, [number, number][]> = {
-      paw: [[-0.72,-0.55],[-0.5,-0.2],[-0.34,0.2],[-0.43,0.48],[-0.2,0.68],[0,0.5],[0.2,0.68],[0.43,0.48],[0.34,0.2],[0.5,-0.2],[0.72,-0.55]],
-      butterfly: [[0,-0.12],[-0.22,-0.55],[-0.68,-0.72],[-0.76,-0.35],[-0.48,0],[-0.72,0.34],[-0.55,0.7],[-0.16,0.5],[0,0.12],[0.16,0.5],[0.55,0.7],[0.72,0.34],[0.48,0],[0.76,-0.35],[0.68,-0.72],[0.22,-0.55]],
-      maple: [[0,-0.78],[0.2,-0.42],[0.58,-0.55],[0.48,-0.15],[0.78,0.05],[0.42,0.25],[0.48,0.62],[0.12,0.48],[0,0.78],[-0.12,0.48],[-0.48,0.62],[-0.42,0.25],[-0.78,0.05],[-0.48,-0.15],[-0.58,-0.55],[-0.2,-0.42]],
-      moon: [[0.25,-0.72],[0.58,-0.42],[0.7,0],[0.52,0.45],[0.12,0.72],[-0.3,0.65],[-0.65,0.32],[-0.72,-0.1],[-0.5,-0.48],[-0.12,-0.68],[0.22,-0.65],[0.44,-0.48],[0.18,-0.3],[-0.1,-0.22],[-0.28,0],[0,0.25],[0.3,0.4],[0.48,0.12],[0.38,-0.2]],
-      fish: [[-0.72,0],[-0.38,0.4],[0.18,0.48],[0.58,0.22],[0.76,0.44],[0.72,0],[0.76,-0.44],[0.58,-0.22],[0.18,-0.48],[-0.38,-0.4]],
-      flame: [[0,-0.76],[-0.5,-0.2],[-0.4,0.32],[-0.15,0.55],[-0.08,0.12],[0.1,0.28],[0.18,0.68],[0.48,0.28],[0.46,-0.15],[0.2,-0.62]],
-      spikes: [[-0.72,-0.5],[-0.45,-0.18],[-0.3,-0.68],[-0.12,-0.14],[0.05,-0.72],[0.2,-0.12],[0.42,-0.62],[0.42,-0.08],[0.72,-0.42],[0.48,0.22],[0.5,0.62],[0.15,0.48],[0,0.72],[-0.15,0.48],[-0.5,0.62],[-0.48,0.2]],
-      bat: [[-0.78,0.4],[-0.32,0.18],[-0.18,0.54],[0,0.32],[0.18,0.54],[0.32,0.18],[0.78,0.4],[0.62,-0.38],[0.28,-0.2],[0,-0.52],[-0.28,-0.2],[-0.62,-0.38]],
-      drop: [[0,0.78],[0.45,0.3],[0.55,-0.12],[0.4,-0.52],[0,-0.72],[-0.4,-0.52],[-0.55,-0.12],[-0.45,0.3]],
-    };
-    const points = pointsByBase[base];
-    points.forEach(([x, y], index) => { if (index === 0) shape.moveTo(x, y); else shape.lineTo(x, y); });
-    shape.closePath();
-  } else {
-    const sides = base === 'square' || base === 'rectangle' ? 4 : base === 'triangle' ? 3 : base === 'pentagon' ? 5 : 6;
-    for (let index = 0; index < sides; index += 1) {
-      const angle = Math.PI / 2 + (index * Math.PI * 2) / sides;
-      const x = Math.cos(angle) * (base === 'rectangle' ? 0.9 : 0.72);
-      const y = Math.sin(angle) * (base === 'rectangle' ? 0.46 : 0.72);
-      if (index === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-    }
-    shape.closePath();
-  }
+  const points = standBaseShapePoints[base];
+  points.forEach(([x, y], index) => { if (index === 0) shape.moveTo(x, y); else shape.lineTo(x, y); });
+  shape.closePath();
   return shape;
 }
 
@@ -338,7 +299,9 @@ function createStandBase(type: StandBase, tab: Point & { width: number; depth: n
       best = distance;
     }
   }
-  const base = new Mesh(new ExtrudeGeometry(shape, { depth: tab.depth, bevelEnabled: false }), materials);
+  const baseGeometry = new ExtrudeGeometry(shape, { depth: tab.depth, bevelEnabled: false });
+  baseGeometry.translate(0, 0, -tab.depth / 2);
+  const base = new Mesh(baseGeometry, materials);
   base.renderOrder = 1;
   base.rotation.x = -Math.PI / 2;
   base.position.set(tab.x - slotX, tab.y - tab.depth / 2, slotY);
@@ -519,7 +482,12 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
   const framing = icecream ? 1.4 : 1.23;
   const distance = halfSpan * framing / Math.tan(Math.PI / 9) + (bounds.max.z - bounds.min.z) / 2;
   camera.position.copy(controls.target);
-  camera.position.z += distance;
+  if (options.product === 'stand') {
+    camera.position.y += distance * 0.35;
+    camera.position.z += distance * 0.94;
+  } else {
+    camera.position.z += distance;
+  }
   controls.update();
   controls.saveState();
 
@@ -629,11 +597,17 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
     },
     setView(view: SceneView) {
       const distance = camera.position.distanceTo(controls.target);
-      const offsets: Record<SceneView, [number, number, number]> = {
-        front: [0, 0, distance],
-        side: [distance, 0, 0],
-        back: [0, 0, -distance],
-      };
+      const offsets: Record<SceneView, [number, number, number]> = options.product === 'stand'
+        ? {
+          front: [0, distance * 0.35, distance * 0.94],
+          side: [distance * 0.94, distance * 0.35, 0],
+          back: [0, distance * 0.35, -distance * 0.94],
+        }
+        : {
+          front: [0, 0, distance],
+          side: [distance, 0, 0],
+          back: [0, 0, -distance],
+        };
       const [x, y, z] = offsets[view];
       settingView = true;
       camera.position.copy(controls.target);
