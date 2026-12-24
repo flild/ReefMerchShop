@@ -89,7 +89,7 @@ export function HeroSection() {
           </h1>
           
           <p className="text-xl md:text-2xl text-theme-muted font-medium max-w-lg leading-relaxed">
-            Акрил, стенды, брелоки и нестандартные формы — мы воплощаем самые яркие идеи в жизнь! 
+            Стенды, брелоки и нестандартные формы — мы воплощаем самые яркие идеи в жизнь! 
           </p>
           
           <div className="flex flex-wrap gap-5 pt-4">

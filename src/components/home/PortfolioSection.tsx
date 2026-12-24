@@ -43,7 +43,7 @@ export function PortfolioSection({ items }: PortfolioSectionProps) {
         >
           <div>
             <h2 className="text-4xl md:text-5xl font-display font-black text-theme-text mb-4 drop-shadow-sm">Свежие работы</h2>
-            <p className="text-xl text-theme-muted font-medium">То, что мы напечатали совсем недавно</p>
+            <p className="text-xl text-theme-muted font-medium">Напечатали совсем недавно</p>
           </div>
           <Link href="/portfolio" className="anime-button px-6 py-3 flex items-center gap-2 whitespace-nowrap">
             Смотреть витрину

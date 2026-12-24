@@ -34,7 +34,7 @@ export function CollectsSection({ items }: { items: Collect[] }) {
           </div>
           <h2 className="text-4xl md:text-5xl font-display font-black text-theme-text mb-6">Впишись в коллект</h2>
           <p className="text-xl text-theme-muted max-w-2xl mx-auto font-medium">
-            Объединяемся, чтобы печатать мерч дешевле. Больше общий банк — выше скидка для всех.
+            Объединяемся, чтобы печатать мерч дешевле. Чем больше общий банк, тем выше скидка для всех.
           </p>
         </motion.div>
 

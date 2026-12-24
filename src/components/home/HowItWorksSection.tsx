@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { UploadCloud, Paintbrush, Scissors, Truck, ArrowRight, ArrowDown } from 'lucide-react';
 
 const steps = [
-  { icon: <UploadCloud size={40} strokeWidth={2} />, title: 'Загрузка', desc: 'Заливаете макеты через личный кабинет или скидываете менеджеру.' },
+  { icon: <UploadCloud size={40} strokeWidth={2} />, title: 'Загрузка', desc: 'Предоставьте макет желаемого изделия.' },
   { icon: <Paintbrush size={40} strokeWidth={2} />, title: 'Проверка', desc: 'Наш дизайнер проверяет слои, вылеты и контуры реза.' },
   { icon: <Scissors size={40} strokeWidth={2} />, title: 'Печать', desc: 'Наносим УФ-печать, режем лазером и собираем с фурнитурой.' },
   { icon: <Truck size={40} strokeWidth={2} />, title: 'Получение', desc: 'Доставка СДЭКом по РФ или самовывоз из студии в Санкт-Петербурге.' },

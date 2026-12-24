@@ -6,7 +6,7 @@ import { Calculator, Send, Users } from 'lucide-react';
 
 export function CtaSection() {
   return (
-    <section className="py-24 bg-theme-accent relative overflow-hidden border-t-4 border-theme-border">
+    <section className="py-24 bg-theme-bg relative overflow-hidden border-t-4 border-theme-border">
       {/* Манга-фон на чистом Tailwind v4 без инлайн-костылей */}
       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(var(--color-theme-text)_2px,transparent_2px)] bg-[length:20px_20px]" />
       
@@ -21,7 +21,7 @@ export function CtaSection() {
               Готовы печатать?
             </h2>
             <p className="text-xl text-theme-muted font-medium mb-10 max-w-2xl mx-auto">
-              Рассчитайте стоимость заказа прямо сейчас или напишите нашим менеджерам. Мы поможем с макетами и ответим на любые технические вопросы.
+              Рассчитайте стоимость заказа прямо сейчас или напишите нам. Мы поможем с макетами и ответим на любые технические вопросы.
             </p>
           </motion.div>
           
@@ -41,7 +41,7 @@ export function CtaSection() {
             </Link>
             
             <Link 
-              href="https://t.me/reef_print" 
+              href="https://t.me/merchreef" 
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 px-8 py-5 text-xl font-bold bg-[#2AABEE] text-white rounded-[30px] border-2 border-theme-border shadow-[0_6px_0_0_#1c7baf] hover:shadow-[0_4px_0_0_#1c7baf] hover:translate-y-[2px] active:shadow-none active:translate-y-[6px] transition-all w-full sm:w-auto"
@@ -51,7 +51,7 @@ export function CtaSection() {
             </Link>
             
             <Link 
-              href="https://vk.com/reef_print" 
+              href="https://vk.ru/merchreef" 
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 px-8 py-5 text-xl font-bold bg-[#0077FF] text-white rounded-[30px] border-2 border-theme-border shadow-[0_6px_0_0_#0059bf] hover:shadow-[0_4px_0_0_#0059bf] hover:translate-y-[2px] active:shadow-none active:translate-y-[6px] transition-all w-full sm:w-auto"
