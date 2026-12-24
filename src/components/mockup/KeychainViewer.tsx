@@ -125,9 +125,9 @@ export default function KeychainViewer({ artwork, thickness, finish, shadow, opt
             </button>
           </div>
           <p className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 mx-auto w-fit rounded-full border border-theme-border/50 bg-theme-surface/85 px-3 py-1.5 text-center text-xs font-bold text-theme-muted backdrop-blur-sm sm:bottom-5 sm:left-5 sm:right-auto">
-            {options.product === 'keychain'
-              ? 'Потяните брелок, чтобы раскачать · Потяните фон, чтобы повернуть'
-              : 'Потяните, чтобы повернуть · Колесо или жест — масштаб'}
+            {options.product !== 'stand'
+              ? 'Потяните изделие, чтобы раскачать · Потяните фон, чтобы повернуть'
+              : 'Потяните, чтобы повернуть · Колесико — масштаб'}
           </p>
         </>
       )}

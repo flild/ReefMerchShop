@@ -7,9 +7,9 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
+  type MeshPhysicalMaterial,
   Path,
   PlaneGeometry,
-  MeshPhysicalMaterial,
   PMREMGenerator,
   PerspectiveCamera,
   Scene,
@@ -18,19 +18,19 @@ import {
   ShapeGeometry,
   SRGBColorSpace,
   WebGLRenderer,
-  TorusGeometry,
-  SphereGeometry,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Artwork } from './artwork';
 import { defaultThickness, hangingHoleRadius, mm, type Point } from './acrylic-cut';
 import { createAcrylicMaterial } from './acrylic-material';
-import { createIcecreamCut } from './icecream-cut';
+import { createIcecreamCut, icecreamHoleRadius } from './icecream-cut';
 import { createBackdrop } from './preview-backdrop';
 import { addKeychainDrag } from './keychain-drag';
+import { createKeychainHardware, type HardwareType } from './keychain-hardware';
 import { standBaseLabels, standBaseShapePoints, type StandBase } from './stand-base-shapes';
 
+export type { HardwareType } from './keychain-hardware';
 export type { StandBase } from './stand-base-shapes';
 
 const finishes = {
@@ -42,7 +42,6 @@ const finishes = {
 
 export type AcrylicFinish = keyof typeof finishes;
 export type ProductType = 'keychain' | 'stand' | 'icecream';
-export type HardwareType = 'u' | 'thread' | 'ball-chain' | 'heart' | 'crown' | 'shell' | 'star' | 'moon';
 export type SceneView = 'front' | 'side' | 'back';
 export type SceneBackground = 'reef' | 'light' | 'dark';
 
@@ -65,83 +64,48 @@ function createBaseShape(base: StandBase) {
   return shape;
 }
 
-function createHardware(type: HardwareType, artworkWidth: number) {
-  const group = new Group();
-  const metal = new MeshPhysicalMaterial({ color: 0xc7cbd0, metalness: 0.94, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const scale = Math.max(0.72, Math.min(1.2, artworkWidth / 2.6));
-  if (type === 'u') {
-    const ringY = 0.16 * scale;
-    const splitRing = new Mesh(new TorusGeometry(0.14 * scale, 0.014 * scale, 14, 64), metal);
-    splitRing.position.set(0, ringY, 0.12 * scale);
-    group.add(splitRing);
-  } else if (type === 'thread' || type === 'ball-chain') {
-    const radius = 0.28 * scale;
-    const cord = new Mesh(new TorusGeometry(radius, type === 'thread' ? 0.018 : 0.032, 10, 64), metal);
-      cord.position.set(0, 0.5 * scale, 0.12); group.add(cord);
-    if (type === 'ball-chain') for (let index = 0; index < 18; index += 1) {
-      const angle = (index / 18) * Math.PI * 2;
-      const bead = new Mesh(new SphereGeometry(0.035 * scale, 12, 8), metal);
-      bead.position.set(Math.cos(angle) * radius, (0.5 + Math.sin(angle) * 0.28) * scale, 0.12); group.add(bead);
-    }
-  } else {
-    const charmShape = new Shape();
-    const charmY = 0.52 * scale;
-    const charmCenterX = 0;
-    if (type === 'heart') { charmShape.moveTo(charmCenterX, charmY - 0.28 * scale); charmShape.bezierCurveTo(charmCenterX - 0.42 * scale, charmY + 0.08 * scale, charmCenterX - 0.36 * scale, charmY + 0.35 * scale, charmCenterX, charmY + 0.17 * scale); charmShape.bezierCurveTo(charmCenterX + 0.36 * scale, charmY + 0.35 * scale, charmCenterX + 0.42 * scale, charmY + 0.08 * scale, charmCenterX, charmY - 0.28 * scale); }
-    else if (type === 'crown') { charmShape.moveTo(charmCenterX - 0.32 * scale, charmY - 0.2 * scale); charmShape.lineTo(charmCenterX - 0.38 * scale, charmY + 0.2 * scale); charmShape.lineTo(charmCenterX - 0.12 * scale, charmY + 0.04 * scale); charmShape.lineTo(charmCenterX, charmY + 0.28 * scale); charmShape.lineTo(charmCenterX + 0.12 * scale, charmY + 0.04 * scale); charmShape.lineTo(charmCenterX + 0.38 * scale, charmY + 0.2 * scale); charmShape.lineTo(charmCenterX + 0.32 * scale, charmY - 0.2 * scale); charmShape.closePath(); }
-    else if (type === 'shell') { charmShape.absarc(charmCenterX, charmY, 0.32 * scale, Math.PI, 0, false); charmShape.lineTo(charmCenterX + 0.2 * scale, charmY - 0.3 * scale); charmShape.lineTo(charmCenterX, charmY - 0.2 * scale); charmShape.lineTo(charmCenterX - 0.2 * scale, charmY - 0.3 * scale); charmShape.closePath(); }
-    else if (type === 'star') { for (let index = 0; index < 10; index += 1) { const angle = Math.PI / 2 + index * Math.PI / 5; const radius = (index % 2 ? 0.16 : 0.36) * scale; const x = charmCenterX + Math.cos(angle) * radius; const y = charmY + Math.sin(angle) * radius; if (!index) charmShape.moveTo(x, y); else charmShape.lineTo(x, y); } charmShape.closePath(); }
-    else { charmShape.absarc(charmCenterX + 0.04 * scale, charmY, 0.35 * scale, -Math.PI * 0.72, Math.PI * 0.72, false); charmShape.absarc(charmCenterX + 0.2 * scale, charmY, 0.24 * scale, Math.PI * 0.65, -Math.PI * 0.65, true); }
-    const charm = new Mesh(new ExtrudeGeometry(charmShape, { depth: 0.045 * scale, bevelEnabled: true, bevelThickness: 0.012 * scale, bevelSize: 0.012 * scale, bevelSegments: 2 }), metal);
-    charm.position.z = 0.1;
-    group.add(charm);
-  }
-  return { group, metal, dispose: () => { group.traverse((child) => { if (child instanceof Mesh) child.geometry.dispose(); }); metal.dispose(); } };
-}
-
-function createSuspension(type: HardwareType, acrylic: Group, hole: Point, centerOfMass: Point) {
-  const hardware = createHardware(type, 2.6);
-  const bounds = new Box3().setFromObject(hardware.group, true);
+function createSuspension(
+  type: HardwareType,
+  product: Group,
+  pickable: Mesh[],
+  hole: Point,
+  centerOfMass: Point,
+  holeRadius: number,
+  depth: number,
+  hardwareScale = 1,
+) {
+  const hardware = createKeychainHardware(type, hardwareScale, depth);
   const upper = new Group();
   const lower = new Group();
-  const radius = 0.145;
-  const wire = 0.014;
-  const isLoop = type === 'u' || type === 'thread' || type === 'ball-chain';
-  const mountY = bounds.max.y - (isLoop ? 0.035 : 0.065);
-  // The connector sits around the bottom of the hardware and crosses the drilled hole in depth.
-  const connector = new Mesh(new TorusGeometry(radius, wire, 12, 64), hardware.metal);
-  connector.rotation.y = Math.PI / 2;
-  connector.position.y = bounds.min.y - mountY - radius + (isLoop ? 0.073 : 0.025);
-  hardware.group.position.set(0, -mountY, -(bounds.min.z + bounds.max.z) / 2);
-  lower.position.y = connector.position.y - radius;
-  upper.position.set(hole.x, hole.y - lower.position.y + hangingHoleRadius - wire, 0);
+  const seated = new Group();
+  lower.position.copy(hardware.bottom);
+  seated.rotation.z = Math.atan2(hole.x - centerOfMass.x, hole.y - centerOfMass.y);
+  product.position.set(-hole.x, -hole.y, 0);
+  seated.add(product);
+  lower.add(seated);
+  upper.add(hardware.group, lower);
 
-  const restAngle = Math.atan2(hole.x - centerOfMass.x, hole.y - centerOfMass.y);
-  const seatedAcrylic = new Group();
-  seatedAcrylic.rotation.z = restAngle;
-  acrylic.position.set(-hole.x, -hole.y - hangingHoleRadius + wire, 0);
-  seatedAcrylic.add(acrylic);
-  lower.add(seatedAcrylic);
-  upper.add(hardware.group, connector, lower);
-  const hardwareMeshes: Mesh[] = [connector];
-  hardware.group.traverse((child) => { if (child instanceof Mesh) hardwareMeshes.push(child); });
+  let currentDepth = depth;
+  const updateSeat = () => {
+    seated.position.y = hardware.holeHeight(lower.quaternion, holeRadius, currentDepth);
+  };
+  updateSeat();
+  upper.position.set(hole.x, hole.y - lower.position.y - seated.position.y, 0);
+
   return {
     upper,
-    lower,
-    hardwareMeshes,
-    seatAcrylic(depth: number) {
-      const halfDepth = depth / 2;
-      acrylic.position.y = -hole.y - hangingHoleRadius + wire + radius - Math.sqrt(radius * radius - halfDepth * halfDepth);
+    drag: { upper, lower, pickable: [...pickable, ...hardware.meshes], updateSeat },
+    seatAcrylic(thickness: number) {
+      currentDepth = thickness;
+      hardware.setDepth?.(thickness);
+      updateSeat();
     },
-    dispose() {
-      hardware.dispose();
-      connector.geometry.dispose();
-    },
+    dispose: hardware.dispose,
   };
 }
 
 function createIcecream(artwork: Artwork, type: HardwareType) {
-  const { bodyShape, stick: stickShape, loop: loopShape, holeY, print: layout, width } = createIcecreamCut(artwork);
+  const { bodyShape, stick: stickShape, loop: loopShape, holeY, print: layout } = createIcecreamCut(artwork);
   const bodyDepth = 0.35;
   const bodyBevel = 0.025;
   const bodyGeometry = new ExtrudeGeometry(bodyShape, {
@@ -200,34 +164,18 @@ function createIcecream(artwork: Artwork, type: HardwareType) {
   const print = new Mesh(printGeometry, ink);
   print.position.set(0, layout.y, bodyDepth / 2 - 0.008);
 
-  const hardware = createHardware(type, width);
-  const hardwareScale = 0.62;
-  hardware.group.scale.setScalar(hardwareScale);
-  const hardwareBounds = new Box3().setFromObject(hardware.group, true);
-  const ringRadius = 0.085;
-  const ringWire = 0.012;
-  const jumpRing = type === 'u' ? null : new Mesh(new TorusGeometry(ringRadius, ringWire, 12, 64), hardware.metal);
-  jumpRing?.position.set(0, holeY, 0.14);
-  if (type === 'u') {
-    const localRingY = 0.16 * Math.max(0.72, Math.min(1.2, width / 2.6));
-    const localRingZ = 0.12 * Math.max(0.72, Math.min(1.2, width / 2.6));
-    hardware.group.position.set(0, holeY - localRingY * hardwareScale, 0.14 - localRingZ * hardwareScale);
-  } else {
-    hardware.group.position.set(0, holeY - 0.03 - hardwareBounds.min.y,
-      0.08 - (hardwareBounds.min.z + hardwareBounds.max.z) / 2);
-  }
   const content = new Group();
-  content.position.y = -holeY - ringRadius;
-  content.add(body, stick, loop, print, hardware.group);
-  if (jumpRing) content.add(jumpRing);
+  content.add(body, stick, loop, print);
+  const suspension = createSuspension(type, content, [body, stick, loop], { x: 0, y: holeY },
+    { x: 0, y: 0 }, icecreamHoleRadius, stickDepth, 0.71);
   const object = new Group();
-  object.add(content);
+  object.add(suspension.upper);
   return {
     object,
+    drag: suspension.drag,
     setSize(size: number) { object.scale.setScalar(size); },
     dispose() {
-      hardware.dispose();
-      jumpRing?.geometry.dispose();
+      suspension.dispose();
       bodyGeometry.dispose();
       stickGeometry.dispose();
       loopGeometry.dispose();
@@ -375,14 +323,15 @@ function createAcrylicProduct({ texture, cuts, center, unitsPerPixel }: Artwork,
 
   const object = new Group();
   const base = options.product === 'stand' ? createStandBase(options.base, cuts.stand.tab, acrylicMaterials) : null;
-  const suspension = base ? null : createSuspension(options.hardware, acrylicBody, hole, centerOfMass);
+  const suspension = base ? null : createSuspension(options.hardware, acrylicBody, [body], hole, centerOfMass,
+    hangingHoleRadius, acrylicDepth);
   if (base) object.add(acrylicBody, base.mesh);
   if (suspension) object.add(suspension.upper);
   let currentThickness = 0;
 
   return {
     object,
-    drag: suspension && { upper: suspension.upper, lower: suspension.lower, pickable: [body, ...suspension.hardwareMeshes] },
+    drag: suspension?.drag,
     setAppearance(thickness: number, finish: AcrylicFinish, size: number) {
       const { tint, roughness, opacity } = finishes[finish];
       object.scale.setScalar(size);
@@ -494,51 +443,7 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
   host.append(canvas);
 
   const render = () => renderer.render(scene, camera);
-  const disposeDrag = acrylic?.drag ? addKeychainDrag(canvas, camera, controls, acrylic.drag, render) : undefined;
-  let animationFrame = 0;
-  let previousFrame = performance.now();
-  let pendulumAngleX = 0;
-  let pendulumAngleZ = 0;
-  let pendulumVelocityX = 0;
-  let pendulumVelocityZ = 0;
-  let previousPolarAngle = controls.getPolarAngle();
-  let previousAzimuthalAngle = controls.getAzimuthalAngle();
-  let settingView = false;
-  const animate = (time: number) => {
-    const delta = Math.min((time - previousFrame) / 1000, 0.04);
-    previousFrame = time;
-    if (icecream) {
-      const gravity = 14;
-      const damping = 2.1;
-      pendulumVelocityX += (-gravity * Math.sin(pendulumAngleX) - damping * pendulumVelocityX) * delta;
-      pendulumVelocityZ += (-gravity * Math.sin(pendulumAngleZ) - damping * pendulumVelocityZ) * delta;
-      pendulumAngleX += pendulumVelocityX * delta;
-      pendulumAngleZ += pendulumVelocityZ * delta;
-      icecream.object.rotation.x = pendulumAngleX;
-      icecream.object.rotation.z = pendulumAngleZ;
-      renderer.render(scene, camera);
-      if (Math.abs(pendulumAngleX) < 0.001 && Math.abs(pendulumAngleZ) < 0.001 && Math.abs(pendulumVelocityX) < 0.004 && Math.abs(pendulumVelocityZ) < 0.004) {
-        pendulumAngleX = 0;
-        pendulumAngleZ = 0;
-        pendulumVelocityX = 0;
-        pendulumVelocityZ = 0;
-        icecream.object.rotation.set(0, 0, 0);
-        render();
-        animationFrame = 0;
-        return;
-      }
-    } else {
-      animationFrame = 0;
-      return;
-    }
-    animationFrame = window.requestAnimationFrame(animate);
-  };
-  const startAnimation = () => {
-    if (animationFrame === 0 && icecream) {
-      previousFrame = performance.now();
-      animationFrame = window.requestAnimationFrame(animate);
-    }
-  };
+  const disposeDrag = model.drag ? addKeychainDrag(canvas, camera, controls, model.drag, render) : undefined;
   const resize = () => {
     const width = host.clientWidth;
     const height = host.clientHeight;
@@ -559,22 +464,7 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
     render();
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  const handleControlsChange = () => {
-    const polarAngle = controls.getPolarAngle();
-    const azimuthalAngle = controls.getAzimuthalAngle();
-    const polarChange = polarAngle - previousPolarAngle;
-    const difference = azimuthalAngle - previousAzimuthalAngle;
-    const azimuthalChange = Math.atan2(Math.sin(difference), Math.cos(difference));
-    previousPolarAngle = polarAngle;
-    previousAzimuthalAngle = azimuthalAngle;
-    if (!settingView && icecream && Math.abs(polarChange) + Math.abs(azimuthalChange) > 0.0001) {
-      pendulumVelocityX -= polarChange * 1.1;
-      pendulumVelocityZ += azimuthalChange * 1.1;
-      startAnimation();
-    }
-    render();
-  };
-  controls.addEventListener('change', handleControlsChange);
+  controls.addEventListener('change', render);
 
   const handleContextLost = () => onAvailability(false);
   const handleContextRestored = () => {
@@ -609,13 +499,11 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
           back: [0, 0, -distance],
         };
       const [x, y, z] = offsets[view];
-      settingView = true;
       camera.position.copy(controls.target);
       camera.position.x += x;
       camera.position.y += y;
       camera.position.z += z;
       controls.update();
-      settingView = false;
       render();
     },
     setBackground(background: SceneBackground) {
@@ -628,10 +516,9 @@ export function mountKeychainScene(host: HTMLElement, artwork: Artwork, options:
       render();
     },
     dispose() {
-      window.cancelAnimationFrame(animationFrame);
       observer.disconnect();
       themeObserver.disconnect();
-      controls.removeEventListener('change', handleControlsChange);
+      controls.removeEventListener('change', render);
       disposeDrag?.();
       controls.dispose();
       canvas.removeEventListener('webglcontextlost', handleContextLost);

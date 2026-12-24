@@ -211,7 +211,6 @@ export default function MockupGenerator() {
             <span className="rounded-lg border-2 border-theme-border bg-theme-bg px-2.5 py-1 text-theme-text">{Math.round(size * 100)}%</span>
           </div>
           <input id="mockup-size" type="range" min="0.65" max="1.4" step="0.05" value={size} onChange={(event) => setSize(Number(event.target.value))} className="anime-border mt-2 h-3 w-full cursor-pointer appearance-none rounded-full bg-theme-bg accent-theme-accent" />
-          <p className="mt-1 text-xs font-semibold text-theme-muted">Условный масштаб модели, не физический размер.</p>
         </div>
 
         <div>
@@ -227,21 +226,21 @@ export default function MockupGenerator() {
                   <Trash2 size={18} aria-hidden="true" />
                 </button>
               </div>
-               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                 <button type="button" onClick={() => inputRef.current?.click()} className="anime-button min-h-11 rounded-xl px-4 text-sm font-bold">
-                   <Upload size={16} aria-hidden="true" /> Заменить PNG
-                 </button>
-                 <button
-                   type="button"
-                   onClick={handleRemoveBackground}
-                   disabled={isRemovingBackground || artwork.backgroundRemoved}
-                   className="flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-theme-border bg-theme-bg px-3 text-sm font-bold text-theme-text transition-colors hover:border-theme-highlight hover:text-theme-highlight disabled:cursor-not-allowed disabled:opacity-60"
-                 >
-                   {isRemovingBackground ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
-                   {artwork.backgroundRemoved ? 'Фон обработан' : 'Убрать фон локально'}
-                 </button>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => inputRef.current?.click()} className="anime-button !flex h-12 w-full items-center justify-center gap-2 !rounded-xl px-3 text-center text-sm font-bold leading-tight">
+                    <Upload size={16} className="shrink-0" aria-hidden="true" />
+                    <span>Заменить&nbsp;PNG</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRemoveBackground}
+                    disabled={isRemovingBackground || artwork.backgroundRemoved}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-theme-border bg-theme-bg px-3 text-center text-sm font-bold leading-tight text-theme-text transition-colors hover:border-theme-highlight hover:text-theme-highlight disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isRemovingBackground ? <LoaderCircle size={16} className="shrink-0 animate-spin" aria-hidden="true" /> : <Sparkles size={16} className="shrink-0" aria-hidden="true" />}
+                    <span>{artwork.backgroundRemoved ? 'Фон обработан' : 'Убрать фон'}</span>
+                  </button>
                </div>
-               <p className="mt-2 text-xs font-semibold leading-relaxed text-theme-muted">Обработка выполняется в браузере и не отправляет рисунок на сервер.</p>
              </>
           ) : (
             <button type="button" onClick={() => inputRef.current?.click()} className="group flex w-full flex-col items-center rounded-[24px] border-2 border-dashed border-theme-border bg-theme-bg px-5 py-6 text-center transition-colors hover:border-theme-highlight hover:bg-theme-highlight/5">
@@ -249,7 +248,7 @@ export default function MockupGenerator() {
                 <Upload size={21} aria-hidden="true" />
               </span>
               <span className="font-black text-theme-text">Загрузить рисунок</span>
-               <span className="mt-1 text-xs font-semibold text-theme-muted">PNG, до 20 МБ · фон можно удалить локально</span>
+               <span className="mt-1 text-xs font-semibold text-theme-muted">PNG, до 20 МБ</span>
             </button>
           )}
         </div>
@@ -321,15 +320,9 @@ export default function MockupGenerator() {
         </div>
         <p className="mt-4 rounded-2xl border-2 border-theme-border bg-theme-surface px-4 py-3 text-sm font-medium leading-relaxed text-theme-muted">
           <span className="font-black text-theme-text">Предварительный просмотр.</span>{' '}
-          Изделие показано приблизительно: форма, размеры, отступ рисунка 2 мм и внешний вид могут отличаться от готового изделия.
+          Это модуляция изделия: форма, размеры, отступ рисунка и внешний вид могут отличаться. Каждое изделие вручную обрабатываеться менеджером.
         </p>
-        <div className="mt-4 rounded-2xl border-2 border-theme-border bg-theme-surface p-4">
-          <p className="mb-3 text-sm font-bold leading-relaxed text-theme-muted">Скачанные материалы — приблизительная демонстрация для предварительного просмотра, не для производства.</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={downloadPreview} disabled={!artwork} className="anime-button min-h-11 rounded-xl px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">Скачать PNG превью</button>
-            <button type="button" onClick={downloadLayerExample} disabled={!artwork} className="anime-button min-h-11 rounded-xl px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">Скачать пример слоёв (SVG)</button>
-          </div>
-        </div>
+
       </section>
     </div>
   );

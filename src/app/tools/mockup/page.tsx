@@ -7,7 +7,7 @@ import MockupGenerator from '@/components/mockup/MockupGenerator';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
-  title: '3D-превью акрилового брелока',
+  title: '3D-превью брелока',
   description: 'Загрузите PNG и локально подготовьте рисунок для приблизительного 3D-превью брелока, стенда или мороженки.',
   alternates: { canonical: '/tools/mockup' },
 };
@@ -37,9 +37,9 @@ export default function MockupPage() {
               <MonitorPlay size={16} aria-hidden="true" />
               Мастерская мерча
             </div>
-            <h1 className="mb-3 text-4xl font-display font-black text-theme-text md:text-5xl">3D-превью акрилового брелока</h1>
+            <h1 className="mb-3 text-4xl font-display font-black text-theme-text md:text-5xl">3D-превью брелока</h1>
             <p className="max-w-2xl text-lg font-medium leading-relaxed text-theme-muted">
-              Загрузите PNG, при необходимости удалите фон прямо в браузере и покрутите приблизительную модель.
+              Загрузите PNG вашей идеи и появиться модуляция готового изделия.
             </p>
           </header>
 

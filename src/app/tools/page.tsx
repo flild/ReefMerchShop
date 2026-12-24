@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 const tools = [
   {
     id: 'mockup',
-    title: '3D превью акрила',
-    description: 'Загрузите ваш макет без фона (PNG), чтобы увидеть, как он будет смотреться в готовом изделии.',
+    title: '3D превью брелока',
+    description: 'Загрузите ваш макет, чтобы увидеть, как он будет смотреться в готовом изделии.',
     icon: MonitorPlay,
     colorClasses: 'bg-theme-highlight text-[var(--theme-btn-text)]',
     href: '/tools/mockup',
